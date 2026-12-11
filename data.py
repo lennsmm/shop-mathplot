@@ -9,7 +9,7 @@ CSV_COLUMNS = [
     "sale_price",
     "purchase_price",
 ]
-
+#проверка что все ок с заголовками при вводе 
 def check_header(header: list) -> None:
     if len(header) != len(set(header)):
         raise ValueError("В заголовке CSV есть повторяющиеся столбцы.")
@@ -33,7 +33,7 @@ def check_row(row: dict, line: int) -> None:
             raise ValueError("Строка " + str(line) + ", столбец «" + column + "»: нужно целое число.")
         if number < 0:
             raise ValueError("Строка " + str(line) + ", столбец «" + column + "»: число не может быть отрицательным.")
-        if number > 1_000_000_000:
+        if number > 1000000000:
             raise ValueError("Строка " + str(line) + ", столбец «" + column + "»: максимум 1 000 000 000.")
 
     sold = int(row["sold"])
