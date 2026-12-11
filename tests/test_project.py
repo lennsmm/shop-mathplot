@@ -1,3 +1,4 @@
+
 """Проверки разбора CSV и расчётов без запуска интерфейса."""
 
 import unittest
@@ -12,7 +13,7 @@ class DataTests(unittest.TestCase):
         self.assertEqual(len(rows), 6)
 
     def test_empty_file_is_rejected(self) -> None:
-        with self.assertRaisesRegex(ValueError, "Файл пуст"):
+        with self.assertRaisesRegex(ValueError, "Загружен пустой файл"):
             read_sales_csv("")
 
     def test_wrong_columns_are_rejected(self) -> None:
@@ -43,7 +44,10 @@ class DataTests(unittest.TestCase):
             "sale_price,purchase_price\n"
             "Хлеб,2,3,1,80,45\n"
         )
-        with self.assertRaisesRegex(ValueError, "возвратов больше"):
+        with self.assertRaisesRegex(
+            ValueError,
+            "не может быть возвращено товаров больше"
+        ):
             read_sales_csv(text)
 
     def test_resellable_cannot_exceed_all_returns(self) -> None:
@@ -52,7 +56,10 @@ class DataTests(unittest.TestCase):
             "sale_price,purchase_price\n"
             "Хлеб,3,1,2,80,45\n"
         )
-        with self.assertRaisesRegex(ValueError, "пригодных к перепродаже"):
+        with self.assertRaisesRegex(
+            ValueError,
+            "не может быть товаров для перепродажи больше"
+        ):
             read_sales_csv(text)
 
 
