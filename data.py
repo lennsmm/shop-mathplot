@@ -21,7 +21,7 @@ def check_header(header: list) -> None:
         if column not in CSV_COLUMNS:
             raise ValueError("Неверные столбцы CSV. Лишний столбец «" + column + "».")
 
-
+#проверяем все ли норм со значениями переменных (что цены реальные, товары назвываются как надо)
 def check_row(row: dict, line: int) -> None:
     if row["product"].strip() == "":
         raise ValueError("Строка " + str(line) + ": название товара не должно быть пустым.")
@@ -35,7 +35,7 @@ def check_row(row: dict, line: int) -> None:
             raise ValueError("Строка " + str(line) + ", столбец «" + column + "»: число не может быть отрицательным.")
         if number > 1000000000:
             raise ValueError("Строка " + str(line) + ", столбец «" + column + "»: максимум 1 000 000 000.")
-
+# проверяем логику мат вычислений 
     sold = int(row["sold"])
     returned = int(row["returned"])
     resellable = int(row["resellable"])
@@ -49,7 +49,8 @@ def read_sales_csv(csv_text: str) -> list[dict]:
     if csv_text.strip() == "":
         raise ValueError("Загружен пустой файл, нужно добавить данные.")
 
-    reader = csv.reader(StringIO(csv_text, newline=""), strict=True)
+    csv_file = StringIO(csv_text, newline="") #преобразовываем для ридера, потому что он должен читать файл 
+    reader = csv.reader(csv_file, strict=True)
     rows = []
     line = 1
     try:
