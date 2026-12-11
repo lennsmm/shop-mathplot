@@ -7,7 +7,7 @@ import tkinter.ttk
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.ticker import MaxNLocator
 
-from calculations import calculate_products, calculate_totals, plot_profit, plot_period_profit
+from calculations import calculate_products, calculate_totals, profit_lines, profit_from_periods
 from data import read_demo_csv, read_sales_csv
 
 
@@ -22,19 +22,41 @@ FONT = (FONT_FAMILY, 13)
 
 profits = []
 
-
+#для рублей
 def money_text(amount):
-    return f'{amount:,}'.replace(',', ' ') + ' руб.'
+    l = []
+    c = 0
+    s = ''
+    while amount > 0:
+        l.append(amount % 10)
+        amount //= 10
+    for i in l:
+        c += 1
+        if c == 3:
+            s += f'{i} '
+            c = 0
+        else:
+            s += f'{i}'
+    s = s[::-1]
+    s = s + ' руб.'
+    return s
+assert money_text(12) == '12 руб.'
+assert money_text(1250) == '1 250 руб.'
 
-
+#для процентов
 def percent_text(value):
     if value is None:
         return '—'
     return f'{value:.2f}%'
+assert percent_text(12.5) == '12.50%'
+assert percent_text(-3.25) == '-3.25%'
+assert percent_text(None) == '—'
+
 
 def show_report(csv_text):
     products = calculate_products(read_sales_csv(csv_text))
     totals = calculate_totals(products)
+    #пишем текст цифры
     for key, label in metric_values.items():
         value = totals[key]
         if key == 'margin_percent':
@@ -47,30 +69,30 @@ def show_report(csv_text):
     worst = products[-1]
     best_name = ' '.join(best['product'].split())
     worst_name = ' '.join(worst['product'].split())
-    best_label.config(text=f"Максимальная прибыль: {best_name} ({money_text(best['profit'])})")
-    worst_label.config(text=f"Минимальная прибыль: {worst_name} ({money_text(worst['profit'])})")
+    best_label.config(text=f'Максимальная прибыль: {best_name} ({money_text(best['profit'])})')
+    worst_label.config(text=f'Минимальная прибыль: {worst_name} ({money_text(worst['profit'])})')
 
+    #заполнение таблицы
     table.delete(*table.get_children())
+    #словарь с названием и шириной столбца
     widths = column_widths.copy()
     for index, product in enumerate(products):
         if index % 2 == 0:
-            stripe = 'even'
+            stripe = 'chet'
         else:
-            stripe = 'odd'
-        values = (
-            ' '.join(product['product'].split()),
-            money_text(product['revenue']),
-            money_text(product['costs']),
-            money_text(product['written_off']),
-            money_text(product['profit']),
-            percent_text(product['margin_percent']),
-        )
+            stripe = 'nech'
+        #что пишем в таблицу
+        values = (' '.join(product['product'].split()), money_text(product['revenue']), money_text(product['costs']), money_text(product['written_off']), money_text(product['profit']), percent_text(product['margin_percent']),)
+        #добавляем эту строку в таблицу
         table.insert('', 'end', tags=(stripe,), values=values)
+        #обьединенные столбцы и соотв им значения и меняем ширину если нужно
         for column, value in zip(columns, values):
             widths[column] = max(widths[column], table_font.measure(value) + 32)
+    #изменяем столбцы в самой таблице
     for column, width in widths.items():
         table.column(column, width=width, minwidth=width)
 
+    #чистим старый график
     for widget in chart_area.winfo_children():
         widget.destroy()
 
@@ -80,7 +102,7 @@ def show_report(csv_text):
         tkinter.ttk.Label(chart_area, style='Note.TLabel', text='Показаны 6 первых и 6 последних товаров по прибыли.').pack()
     tkinter.ttk.Label(chart_area, style='Note.TLabel', text='Прибыль указана до аренды, зарплат, налогов и других общих расходов.').pack()
 
-    figure = plot_profit(chart_products)
+    figure = profit_lines(chart_products)
     figure.set_layout_engine('constrained')
     figure.set_facecolor(WHITE)
     axes = figure.axes[0]
@@ -113,7 +135,7 @@ def show_periods():
         tkinter.ttk.Label(period_chart, style='Note.TLabel', text='Откройте CSV за первый период.').pack()
         return
 
-    figure = plot_period_profit(profits)
+    figure = profit_from_periods(profits)
     canvas = FigureCanvasTkAgg(figure, master=period_chart)
     canvas.draw()
     canvas.get_tk_widget().pack(fill='both', expand=True)
@@ -161,7 +183,6 @@ window.minsize(760, 520)
 window.configure(background=BACKGROUND)
 
 style = tkinter.ttk.Style(window)
-# Aqua использует стандартные скруглённые кнопки macOS.
 if 'aqua' in style.theme_names():
     style.theme_use('aqua')
 style.configure('Page.TFrame', background=BACKGROUND)
@@ -190,12 +211,7 @@ tkinter.ttk.Button(header, text='Демоданные', command=open_demo).pack(
 
 metrics = tkinter.ttk.Frame(content, style='Page.TFrame')
 metrics.pack(fill='x', pady=(0, 12))
-metric_titles = {
-    'revenue': 'Выручка после возвратов',
-    'costs': 'Себестоимость',
-    'profit': 'Прибыль',
-    'margin_percent': 'Маржинальность',
-}
+metric_titles = {'revenue': 'Выручка после возвратов', 'costs': 'Себестоимость', 'profit': 'Прибыль', 'margin_percent': 'Маржинальность',}
 metric_values = {}
 for position, (key, title) in enumerate(metric_titles.items()):
     metrics.columnconfigure(position, weight=1, uniform='metrics')
@@ -227,6 +243,7 @@ for label in (best_label, worst_label):
 tabs = tkinter.ttk.Notebook(content)
 tabs.pack(fill='both', expand=True)
 table_area = tkinter.ttk.Frame(tabs)
+#окошко для графика
 chart_area = tkinter.ttk.Frame(tabs, style='Card.TFrame', padding=12)
 tabs.add(table_area, text='Показатели по товарам')
 tabs.add(chart_area, text='График прибыли')
@@ -240,8 +257,8 @@ show_periods()
 
 columns = ('Товар', 'Выручка', 'Себестоимость', 'Списанные возвраты', 'Прибыль до общих расходов', 'Маржинальность')
 table = tkinter.ttk.Treeview(table_area, columns=columns, show='headings')
-table.tag_configure('even', background=WHITE, foreground=INK)
-table.tag_configure('odd', background=BACKGROUND, foreground=INK)
+table.tag_configure('chet', background=WHITE, foreground=INK)
+table.tag_configure('nech', background=BACKGROUND, foreground=INK)
 column_widths = {}
 for column in columns:
     width = max(105, heading_font.measure(column) + 36)
