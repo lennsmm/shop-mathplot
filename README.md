@@ -29,7 +29,7 @@ py -3.14 -m venv .venv
 Выберите демонстрационные данные или загрузите свой CSV в UTF-8. Программа принимает ровно такие столбцы (порядок не важен):
 
 ```csv
-product,sold,returned,resellable,sale_price,purchase_price
+product_name,sold,returned,resellable,sale_price,purchase_price
 Чай,10,2,1,100,60
 ```
 

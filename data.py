@@ -2,7 +2,7 @@ import csv
 from io import StringIO
 from pathlib import Path
 CSV_COLUMNS = [
-    "product",
+    "product_name",
     "sold",
     "returned",
     "resellable",
@@ -23,7 +23,7 @@ def check_header(header: list) -> None:
 
 #проверяем все ли норм со значениями переменных (что цены реальные, товары назвываются как надо и тд)
 def check_row(row: dict, line: int) -> None:
-    if row["product"].strip() == "":
+    if row["product_name"].strip() == "":
         raise ValueError("Строка " + str(line) + ": название товара не должно быть пустым.")
 
     for column in CSV_COLUMNS[1:]:

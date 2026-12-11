@@ -1,2 +1,2 @@
-product,sold,returned,resellable,sale_price,purchase_price
+product_name,sold,returned,resellable,sale_price,purchase_price
 Чай,2,2,0,100,60

@@ -17,11 +17,11 @@ class DataTests(unittest.TestCase):
 
     def test_wrong_columns_are_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "Неверные столбцы"):
-            read_sales_csv("product,price\nХлеб,20\n")
+            read_sales_csv("product_name,price\nХлеб,20\n")
 
     def test_non_integer_has_line_and_column(self) -> None:
         text = (
-            "product,sold,returned,resellable,"
+            "product_name,sold,returned,resellable,"
             "sale_price,purchase_price\n"
             "Хлеб,много,0,0,80,45\n"
         )
@@ -30,7 +30,7 @@ class DataTests(unittest.TestCase):
 
     def test_negative_price_is_rejected(self) -> None:
         text = (
-            "product,sold,returned,resellable,"
+            "product_name,sold,returned,resellable,"
             "sale_price,purchase_price\n"
             "Хлеб,2,0,0,-80,45\n"
         )
@@ -39,7 +39,7 @@ class DataTests(unittest.TestCase):
 
     def test_returns_cannot_exceed_sales(self) -> None:
         text = (
-            "product,sold,returned,resellable,"
+            "product_name,sold,returned,resellable,"
             "sale_price,purchase_price\n"
             "Хлеб,2,3,1,80,45\n"
         )
@@ -48,7 +48,7 @@ class DataTests(unittest.TestCase):
 
     def test_resellable_cannot_exceed_all_returns(self) -> None:
         text = (
-            "product,sold,returned,resellable,"
+            "product_name,sold,returned,resellable,"
             "sale_price,purchase_price\n"
             "Хлеб,3,1,2,80,45\n"
         )
@@ -73,7 +73,7 @@ class CalculationTests(unittest.TestCase):
 
     def test_repeated_products_are_grouped_and_negative_profit_is_kept(self) -> None:
         text = (
-            "product,sold,returned,resellable,"
+            "product_name,sold,returned,resellable,"
             "sale_price,purchase_price\n"
             "Шоколад,2,1,0,50,40\n"
             "Шоколад,1,0,0,50,40\n"
@@ -87,7 +87,7 @@ class CalculationTests(unittest.TestCase):
 
     def test_full_return_has_zero_revenue_and_resellable_cost(self) -> None:
         text = (
-            "product,sold,returned,resellable,"
+            "product_name,sold,returned,resellable,"
             "sale_price,purchase_price\n"
             "Чай,2,2,2,100,60\n"
         )
@@ -99,7 +99,7 @@ class CalculationTests(unittest.TestCase):
 
     def test_full_non_resellable_return_is_a_loss(self) -> None:
         text = (
-            "product,sold,returned,resellable,"
+            "product_name,sold,returned,resellable,"
             "sale_price,purchase_price\n"
             "Чай,2,2,0,100,60\n"
         )

@@ -67,8 +67,8 @@ def show_report(csv_text):
 
     best = products[0]
     worst = products[-1]
-    best_name = ' '.join(best['product'].split())
-    worst_name = ' '.join(worst['product'].split())
+    best_name = ' '.join(best['product_name'].split())
+    worst_name = ' '.join(worst['product_name'].split())
     best_label.config(text=f'Максимальная прибыль: {best_name} ({money_text(best['profit'])})')
     worst_label.config(text=f'Минимальная прибыль: {worst_name} ({money_text(worst['profit'])})')
 
@@ -82,7 +82,7 @@ def show_report(csv_text):
         else:
             stripe = 'nech'
         #что пишем в таблицу
-        values = (' '.join(product['product'].split()), money_text(product['revenue']), money_text(product['costs']), money_text(product['written_off']), money_text(product['profit']), percent_text(product['margin_percent']),)
+        values = (' '.join(product['product_name'].split()), money_text(product['revenue']), money_text(product['costs']), money_text(product['written_off']), money_text(product['profit']), percent_text(product['margin_percent']),)
         #добавляем эту строку в таблицу
         table.insert('', 'end', tags=(stripe,), values=values)
         #обьединенные столбцы и соотв им значения и меняем ширину если нужно
@@ -108,7 +108,7 @@ def show_report(csv_text):
     axes = figure.axes[0]
     axes.spines[:].set_visible(False)
     axes.tick_params(axis='both', length=0, colors=MUTED, labelsize=10)
-    names = [' '.join(product['product'].split()) for product in chart_products]
+    names = [' '.join(product['product_name'].split()) for product in chart_products]
     axes.set_yticks(range(len(names)), labels=names)
     axes.xaxis.set_major_locator(MaxNLocator(nbins=5, integer=True))
     axes.xaxis.set_major_formatter(lambda value, _: f'{value:,.0f}'.replace(',', ' '))

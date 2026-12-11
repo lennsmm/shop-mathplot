@@ -23,12 +23,12 @@ class Boundaries(unittest.TestCase):
 
     def test_repeated_header(self) -> None:
         with self.assertRaisesRegex(ValueError, "повторяющиеся"):
-            read_sales_csv(HEADER.replace("sale_price", "product"))
+            read_sales_csv(HEADER.replace("sale_price", "product_name"))
 
     def test_ties_prices_and_sort(self) -> None:
         rows = read_sales_csv(HEADER + "Б,3,1,1,20,10\n А ,1,0,0,22,10\nА,1,0,0,18,10")
         products = calculate_products(rows)
-        self.assertEqual([(p["product"], p["profit"]) for p in products], [("А", 20), ("Б", 20)])
+        self.assertEqual([(p["product_name"], p["profit"]) for p in products], [("А", 20), ("Б", 20)])
         self.assertEqual(calculate_totals(products)["margin_percent"], 50)
 
     def test_valid_and_invalid_examples(self) -> None:

@@ -1,3 +1,3 @@
-product,sold,returned,resellable,sale_price,purchase_price
+product_name,sold,returned,resellable,sale_price,purchase_price
 Чай,10,2,1,100,60
 Хлеб,много,0,0,80,45
