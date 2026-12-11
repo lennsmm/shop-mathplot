@@ -21,7 +21,7 @@ def check_header(header: list) -> None:
         if column not in CSV_COLUMNS:
             raise ValueError("Неверные столбцы CSV. Лишний столбец «" + column + "».")
 
-#проверяем все ли норм со значениями переменных (что цены реальные, товары назвываются как надо)
+#проверяем все ли норм со значениями переменных (что цены реальные, товары назвываются как надо и тд)
 def check_row(row: dict, line: int) -> None:
     if row["product"].strip() == "":
         raise ValueError("Строка " + str(line) + ": название товара не должно быть пустым.")
@@ -49,7 +49,7 @@ def read_sales_csv(csv_text: str) -> list[dict]:
     if csv_text.strip() == "":
         raise ValueError("Загружен пустой файл, нужно добавить данные.")
 
-    csv_file = StringIO(csv_text, newline="") #преобразовываем для ридера, потому что он должен читать файл 
+    csv_file = StringIO(csv_text, newline="") #преобразовываем для ридера, потому что он должен читать файл (но это не новый файл)
     reader = csv.reader(csv_file, strict=True)
     rows = []
     line = 1
@@ -60,6 +60,7 @@ def read_sales_csv(csv_text: str) -> list[dict]:
             raise ValueError("В CSV нет заголовка.")
         check_header(header)
         line = reader.line_num + 1 # чтобы отслеживать в какой строке ошибка 
+        # тут все проверки связанные со значениями в строках данных 
         for values in reader:
             if len(values) == 0:
                 raise ValueError("Строка " + str(line) + ": пустая строка внутри таблицы.")
@@ -71,8 +72,10 @@ def read_sales_csv(csv_text: str) -> list[dict]:
                 row[column] = values[i].strip()
 
             check_row(row, line)
+            #добавляем проверенную строку
             rows.append(row)
             line = reader.line_num + 1
+    #для проверки неправильного ввода csv
     except csv.Error:
         raise ValueError("Строка " + str(line) + ": проверьте кавычки и разделители в CSV.")
 
@@ -80,6 +83,6 @@ def read_sales_csv(csv_text: str) -> list[dict]:
         raise ValueError("В CSV есть заголовок, но нет строк с данными.")
     return rows
 def read_demo_csv() -> str:
-    path = Path(__file__).parent / "data" / "demo_sales.csv"
+    path = Path(__file__).parent / "data" / "demo_sales.csv" #заходит в папку проекта там в папку с данными и оттуда берет файлик 
     with path.open(encoding="utf-8-sig", newline="") as file:
-        return file.read()
+        return file.read() # читает полученный файл и возвращает как текст 
