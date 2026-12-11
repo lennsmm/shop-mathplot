@@ -59,9 +59,9 @@ def read_sales_csv(csv_text: str) -> list[dict]:
         except StopIteration: 
             raise ValueError("В CSV нет заголовка.")
         check_header(header)
-        line = reader.line_num + 1
+        line = reader.line_num + 1 # чтобы отслеживать в какой строке ошибка 
         for values in reader:
-            if not values:
+            if len(values) == 0:
                 raise ValueError("Строка " + str(line) + ": пустая строка внутри таблицы.")
             if len(values) != len(header):
                 raise ValueError("Строка " + str(line) + ": ожидается " + str(len(header)) + " полей, которые разделены запятой.")
