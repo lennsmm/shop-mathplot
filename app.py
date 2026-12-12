@@ -22,7 +22,15 @@ FONT = (FONT_FAMILY, 13)
 
 profits = []
 
+
+
+'''Задаем все функции'''
+
+
 #для рублей
+def money_text(amount):
+    return f'{amount:,}'.replace(',',' ') + ' руб.'
+'''
 def money_text(amount):
     l = []
     c = 0
@@ -40,8 +48,9 @@ def money_text(amount):
     s = s[::-1]
     s = s + ' руб.'
     return s
+'''
 assert money_text(12) == '12 руб.'
-assert money_text(1250) == '1 250 руб.'
+assert money_text(1250000) == '1 250 000 руб.'
 
 #для процентов
 def percent_text(value):
@@ -67,8 +76,8 @@ def show_report(csv_text):
 
     best = products[0]
     worst = products[-1]
-    best_name = ' '.join(best['product_name'].split())
-    worst_name = ' '.join(worst['product_name'].split())
+    best_name = ' '.join(best['product'].split())
+    worst_name = ' '.join(worst['product'].split())
     best_label.config(text=f'Максимальная прибыль: {best_name} ({money_text(best['profit'])})')
     worst_label.config(text=f'Минимальная прибыль: {worst_name} ({money_text(worst['profit'])})')
 
@@ -82,7 +91,7 @@ def show_report(csv_text):
         else:
             stripe = 'nech'
         #что пишем в таблицу
-        values = (' '.join(product['product_name'].split()), money_text(product['revenue']), money_text(product['costs']), money_text(product['written_off']), money_text(product['profit']), percent_text(product['margin_percent']),)
+        values = (' '.join(product['product'].split()), money_text(product['revenue']), money_text(product['costs']), money_text(product['written_off']), money_text(product['profit']), percent_text(product['margin_percent']),)
         #добавляем эту строку в таблицу
         table.insert('', 'end', tags=(stripe,), values=values)
         #обьединенные столбцы и соотв им значения и меняем ширину если нужно
@@ -103,16 +112,27 @@ def show_report(csv_text):
     tkinter.ttk.Label(chart_area, style='Note.TLabel', text='Прибыль указана до аренды, зарплат, налогов и других общих расходов.').pack()
 
     figure = profit_lines(chart_products)
+    #настраиваем расположение
     figure.set_layout_engine('constrained')
+    #фон
     figure.set_facecolor(WHITE)
     axes = figure.axes[0]
+    #убираем рамки
     axes.spines[:].set_visible(False)
+    #деление на осях
     axes.tick_params(axis='both', length=0, colors=MUTED, labelsize=10)
-    names = [' '.join(product['product_name'].split()) for product in chart_products]
+
+    #ось y
+    names = [' '.join(product['product'].split()) for product in chart_products]
     axes.set_yticks(range(len(names)), labels=names)
+
+    #ось x
     axes.xaxis.set_major_locator(MaxNLocator(nbins=5, integer=True))
     axes.xaxis.set_major_formatter(lambda value, _: f'{value:,.0f}'.replace(',', ' '))
+    #цвет названия оси
     axes.xaxis.label.set_color(INK)
+
+    #сетка на задний план
     axes.set_axisbelow(True)
     axes.grid(axis='x', color='#e3eaf3')
     axes.lines[0].set_color('#9aacc2')
@@ -121,6 +141,7 @@ def show_report(csv_text):
             bar.set_facecolor(BLUE)
         else:
             bar.set_facecolor('#bd4f5c')
+    #показываем график в приложении
     canvas = FigureCanvasTkAgg(figure, master=chart_area)
     canvas.draw()
     canvas.get_tk_widget().pack(fill='both', expand=True)
@@ -149,14 +170,17 @@ def clear_periods():
 def open_demo():
     try:
         show_report(read_demo_csv())
+    #проблема с открытием файла
     except (OSError, UnicodeDecodeError):
         tkinter.messagebox.showerror('Ошибка', 'Не удалось открыть демо. Проверьте папку data.')
+    #проблема в файле
     except ValueError as error:
         tkinter.messagebox.showerror('Ошибка в демо', str(error))
 
 
 def open_csv():
     path = tkinter.filedialog.askopenfilename(title='Выберите CSV', filetypes=[('Файлы CSV', '*.csv')])
+    #чтобы не открыть файл если не выбрали его
     if not path:
         return
 
@@ -165,13 +189,20 @@ def open_csv():
             profit = show_report(file.read())
         profits.append(profit)
         show_periods()
+        #переключение между вкладками
         tabs.select(period_area)
+    #если неправильная кодировка
     except UnicodeDecodeError:
         tkinter.messagebox.showerror('Ошибка', 'Сохраните CSV в кодировке UTF-8 и откройте снова.')
+    #файл не открывается
     except OSError:
         tkinter.messagebox.showerror('Ошибка', 'Не удалось открыть выбранный файл.')
     except ValueError as error:
         tkinter.messagebox.showerror('Ошибка в CSV', str(error))
+
+
+
+'''Создаем окно и интерфейс'''
 
 
 window = tkinter.Tk()
@@ -197,7 +228,9 @@ style.configure('TButton', font=FONT, padding=(12, 7))
 style.configure('TNotebook.Tab', font=FONT, padding=(12, 7))
 heading_font = tkinter.font.Font(family=FONT_FAMILY, size=12, weight='bold')
 table_font = tkinter.font.Font(family=FONT_FAMILY, size=13)
+#задаем таблицу
 style.configure('Treeview', font=table_font, rowheight=34)
+#ее заголовки
 style.configure('Treeview.Heading', font=heading_font)
 
 content = tkinter.ttk.Frame(window, style='Page.TFrame', padding=(24, 20))
@@ -220,7 +253,7 @@ for position, (key, title) in enumerate(metric_titles.items()):
         gap = 0
     else:
         gap = 8
-    card.grid(row=0, column=position, sticky='nsew', padx=(0, gap))
+    card.grid(row=0, column=position, sticky='nsew', padx=(0, gap))  #позволяем растягиваться nsew
     title_label = tkinter.ttk.Label(card, text=title, style='Card.TLabel')
     title_label.pack(fill='x')
     if key == 'profit':
@@ -229,17 +262,24 @@ for position, (key, title) in enumerate(metric_titles.items()):
         value_style = 'Value.TLabel'
     value_label = tkinter.ttk.Label(card, style=value_style)
     value_label.pack(fill='x', pady=(4, 0))
+    #перенос текста
+    def change_label(event):
+        event.widget.configure(wraplength=event.width)
     for label in (title_label, value_label):
-        label.bind('<Configure>', lambda event: event.widget.configure(wraplength=event.width))
+        label.bind('<Configure>', change_label)
     metric_values[key] = value_label
 
+#минимальная и максимальная прибыль
 best_label = tkinter.ttk.Label(content, style='Detail.TLabel')
 best_label.pack(fill='x')
 worst_label = tkinter.ttk.Label(content, style='Detail.TLabel')
 worst_label.pack(fill='x', pady=(0, 14))
+def change_label(event):
+    event.widget.configure(wraplength=event.width)
 for label in (best_label, worst_label):
-    label.bind('<Configure>', lambda event: event.widget.configure(wraplength=event.width))
+    label.bind('<Configure>', change_label)
 
+#вкладки
 tabs = tkinter.ttk.Notebook(content)
 tabs.pack(fill='both', expand=True)
 table_area = tkinter.ttk.Frame(tabs)
@@ -247,10 +287,12 @@ table_area = tkinter.ttk.Frame(tabs)
 chart_area = tkinter.ttk.Frame(tabs, style='Card.TFrame', padding=12)
 tabs.add(table_area, text='Показатели по товарам')
 tabs.add(chart_area, text='График прибыли')
+#окошко для периодов
 period_area = tkinter.ttk.Frame(tabs, style='Card.TFrame', padding=12)
 tabs.add(period_area, text='Прибыль по периодам')
 tkinter.ttk.Button(period_area, text='Очистить историю', command=clear_periods).pack(side='bottom')
 tkinter.ttk.Label(period_area, style='Note.TLabel', text='Один CSV — один период. Открывайте файлы по порядку. Демоданные не учитываются.').pack()
+#место для графика периодов
 period_chart = tkinter.ttk.Frame(period_area, style='Card.TFrame')
 period_chart.pack(fill='both', expand=True)
 show_periods()
@@ -264,18 +306,22 @@ for column in columns:
     width = max(105, heading_font.measure(column) + 36)
     column_widths[column] = width
     if column == 'Товар':
-        alignment = 'w'
+        alignment = 'w' #левый край
     else:
-        alignment = 'e'
+        alignment = 'e' #правый край
     table.heading(column, text=column, anchor=alignment)
     table.column(column, width=width, minwidth=width, anchor=alignment)
 
+#прокрутка таблицы
 vertical_scroll = tkinter.ttk.Scrollbar(table_area, orient='vertical', command=table.yview)
 horizontal_scroll = tkinter.ttk.Scrollbar(table_area, orient='horizontal', command=table.xview)
+#для определения ползунка
 table.configure(yscrollcommand=vertical_scroll.set, xscrollcommand=horizontal_scroll.set)
+#растяжение таблицы
 table_area.columnconfigure(0, weight=1)
 table_area.rowconfigure(0, weight=1)
 table.grid(row=0, column=0, sticky='nsew')
+#размещаем полосы прокрутки
 vertical_scroll.grid(row=0, column=1, sticky='ns')
 horizontal_scroll.grid(row=1, column=0, sticky='ew')
 
