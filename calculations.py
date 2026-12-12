@@ -3,7 +3,6 @@ from matplotlib.figure import Figure
 def product_sort_key(product: dict) -> tuple:
     return -product["profit"], product["product_name"]
 
-assert(product_sort_key({"product_name": "Чай", "profit": 170, "revenue": 700})) == (-170, "Чай")
 
 # список словарей с метриками для каждого товара
 def calculate_products(rows: list[dict]) -> list[dict]:
@@ -40,10 +39,6 @@ def calculate_products(rows: list[dict]) -> list[dict]:
     result.sort(key=product_sort_key)
     return result
 
-example_1 = [{"product_name": "Чай", "sold": "10", "returned": "2", "resellable": "1", "sale_price": "100", "purchase_price": "60"},
-           {"product_name": "Хлеб", "sold": "2", "returned": "2", "resellable": "0", "sale_price": "100", "purchase_price": "60"}]
-assert(calculate_products(example_1)) == [{"product_name": "Чай", "revenue": 800, "costs": 540, "written_off": 60, "profit": 260, "margin_percent": 32.5},
-                                        {"product_name": "Хлеб", "revenue": 0, "costs": 120, "written_off": 120, "profit": -120, "margin_percent": None}]
 
 # считаем метрики для всех товаров в сумме
 def calculate_totals(products: list[dict]) -> dict:
@@ -59,8 +54,6 @@ def calculate_totals(products: list[dict]) -> dict:
         margin = round(profit / revenue * 100, 2)
     return {"revenue": revenue, "costs": costs, "profit": profit, "margin_percent": margin}
 
-example_2=calculate_products(example_1)
-assert(calculate_totals(example_2)) == {"revenue": 800, "costs": 660, "profit": 140, "margin_percent": 17.5}
 
 def profit_lines(products: list[dict]) -> Figure:
     names = []

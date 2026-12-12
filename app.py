@@ -49,17 +49,12 @@ def money_text(amount):
     s = s + ' руб.'
     return s
 '''
-assert money_text(12) == '12 руб.'
-assert money_text(1250000) == '1 250 000 руб.'
 
 #для процентов
 def percent_text(value):
     if value is None:
         return '—'
     return f'{value:.2f}%'
-assert percent_text(12.5) == '12.50%'
-assert percent_text(-3.25) == '-3.25%'
-assert percent_text(None) == '—'
 
 
 def show_report(csv_text):
@@ -205,125 +200,126 @@ def open_csv():
 '''Создаем окно и интерфейс'''
 
 
-window = tkinter.Tk()
-window.title('Продажи магазина')
-window_width = min(1120, window.winfo_screenwidth() - 48)
-window_height = min(740, window.winfo_screenheight() - 96)
-window.geometry(f'{window_width}x{window_height}')
-window.minsize(760, 520)
-window.configure(background=BACKGROUND)
+if __name__ == "__main__":
+    window = tkinter.Tk()
+    window.title('Продажи магазина')
+    window_width = min(1120, window.winfo_screenwidth() - 48)
+    window_height = min(740, window.winfo_screenheight() - 96)
+    window.geometry(f'{window_width}x{window_height}')
+    window.minsize(760, 520)
+    window.configure(background=BACKGROUND)
 
-style = tkinter.ttk.Style(window)
-if 'aqua' in style.theme_names():
-    style.theme_use('aqua')
-style.configure('Page.TFrame', background=BACKGROUND)
-style.configure('Title.TLabel', background=BACKGROUND, foreground=INK, font=(FONT_FAMILY, 28, "bold"))
-style.configure('Detail.TLabel', background=BACKGROUND, foreground=MUTED, font=FONT)
-style.configure('Card.TFrame', background=WHITE)
-style.configure('Card.TLabel', background=WHITE, foreground=MUTED, font=FONT)
-style.configure('Value.TLabel', background=WHITE, foreground=INK, font=(FONT_FAMILY, 21, "bold"))
-style.configure('Profit.TLabel', background=WHITE, foreground=BLUE, font=(FONT_FAMILY, 21, "bold"))
-style.configure('Note.TLabel', background=WHITE, foreground=MUTED, font=FONT)
-style.configure('TButton', font=FONT, padding=(12, 7))
-style.configure('TNotebook.Tab', font=FONT, padding=(12, 7))
-heading_font = tkinter.font.Font(family=FONT_FAMILY, size=12, weight='bold')
-table_font = tkinter.font.Font(family=FONT_FAMILY, size=13)
-#задаем таблицу
-style.configure('Treeview', font=table_font, rowheight=34)
-#ее заголовки
-style.configure('Treeview.Heading', font=heading_font)
+    style = tkinter.ttk.Style(window)
+    if 'aqua' in style.theme_names():
+        style.theme_use('aqua')
+    style.configure('Page.TFrame', background=BACKGROUND)
+    style.configure('Title.TLabel', background=BACKGROUND, foreground=INK, font=(FONT_FAMILY, 28, "bold"))
+    style.configure('Detail.TLabel', background=BACKGROUND, foreground=MUTED, font=FONT)
+    style.configure('Card.TFrame', background=WHITE)
+    style.configure('Card.TLabel', background=WHITE, foreground=MUTED, font=FONT)
+    style.configure('Value.TLabel', background=WHITE, foreground=INK, font=(FONT_FAMILY, 21, "bold"))
+    style.configure('Profit.TLabel', background=WHITE, foreground=BLUE, font=(FONT_FAMILY, 21, "bold"))
+    style.configure('Note.TLabel', background=WHITE, foreground=MUTED, font=FONT)
+    style.configure('TButton', font=FONT, padding=(12, 7))
+    style.configure('TNotebook.Tab', font=FONT, padding=(12, 7))
+    heading_font = tkinter.font.Font(family=FONT_FAMILY, size=12, weight='bold')
+    table_font = tkinter.font.Font(family=FONT_FAMILY, size=13)
+    #задаем таблицу
+    style.configure('Treeview', font=table_font, rowheight=34)
+    #ее заголовки
+    style.configure('Treeview.Heading', font=heading_font)
 
-content = tkinter.ttk.Frame(window, style='Page.TFrame', padding=(24, 20))
-content.pack(fill='both', expand=True)
+    content = tkinter.ttk.Frame(window, style='Page.TFrame', padding=(24, 20))
+    content.pack(fill='both', expand=True)
 
-header = tkinter.ttk.Frame(content, style='Page.TFrame')
-header.pack(fill='x', pady=(0, 16))
-tkinter.ttk.Label(header, text='Продажи магазина', style='Title.TLabel').pack(side='left')
-tkinter.ttk.Button(header, text='Открыть свой CSV…', command=open_csv).pack(side='right')
-tkinter.ttk.Button(header, text='Демоданные', command=open_demo).pack(side='right', padx=(0, 8))
+    header = tkinter.ttk.Frame(content, style='Page.TFrame')
+    header.pack(fill='x', pady=(0, 16))
+    tkinter.ttk.Label(header, text='Продажи магазина', style='Title.TLabel').pack(side='left')
+    tkinter.ttk.Button(header, text='Открыть свой CSV…', command=open_csv).pack(side='right')
+    tkinter.ttk.Button(header, text='Демоданные', command=open_demo).pack(side='right', padx=(0, 8))
 
-metrics = tkinter.ttk.Frame(content, style='Page.TFrame')
-metrics.pack(fill='x', pady=(0, 12))
-metric_titles = {'revenue': 'Выручка после возвратов', 'costs': 'Себестоимость', 'profit': 'Прибыль', 'margin_percent': 'Маржинальность',}
-metric_values = {}
-for position, (key, title) in enumerate(metric_titles.items()):
-    metrics.columnconfigure(position, weight=1, uniform='metrics')
-    card = tkinter.ttk.Frame(metrics, style='Card.TFrame', padding=(14, 11))
-    if position == len(metric_titles) - 1:
-        gap = 0
-    else:
-        gap = 8
-    card.grid(row=0, column=position, sticky='nsew', padx=(0, gap))  #позволяем растягиваться nsew
-    title_label = tkinter.ttk.Label(card, text=title, style='Card.TLabel')
-    title_label.pack(fill='x')
-    if key == 'profit':
-        value_style = 'Profit.TLabel'
-    else:
-        value_style = 'Value.TLabel'
-    value_label = tkinter.ttk.Label(card, style=value_style)
-    value_label.pack(fill='x', pady=(4, 0))
-    #перенос текста
+    metrics = tkinter.ttk.Frame(content, style='Page.TFrame')
+    metrics.pack(fill='x', pady=(0, 12))
+    metric_titles = {'revenue': 'Выручка после возвратов', 'costs': 'Себестоимость', 'profit': 'Прибыль', 'margin_percent': 'Маржинальность',}
+    metric_values = {}
+    for position, (key, title) in enumerate(metric_titles.items()):
+        metrics.columnconfigure(position, weight=1, uniform='metrics')
+        card = tkinter.ttk.Frame(metrics, style='Card.TFrame', padding=(14, 11))
+        if position == len(metric_titles) - 1:
+            gap = 0
+        else:
+            gap = 8
+        card.grid(row=0, column=position, sticky='nsew', padx=(0, gap))  #позволяем растягиваться nsew
+        title_label = tkinter.ttk.Label(card, text=title, style='Card.TLabel')
+        title_label.pack(fill='x')
+        if key == 'profit':
+            value_style = 'Profit.TLabel'
+        else:
+            value_style = 'Value.TLabel'
+        value_label = tkinter.ttk.Label(card, style=value_style)
+        value_label.pack(fill='x', pady=(4, 0))
+        #перенос текста
+        def change_label(event):
+            event.widget.configure(wraplength=event.width)
+        for label in (title_label, value_label):
+            label.bind('<Configure>', change_label)
+        metric_values[key] = value_label
+
+    #минимальная и максимальная прибыль
+    best_label = tkinter.ttk.Label(content, style='Detail.TLabel')
+    best_label.pack(fill='x')
+    worst_label = tkinter.ttk.Label(content, style='Detail.TLabel')
+    worst_label.pack(fill='x', pady=(0, 14))
     def change_label(event):
         event.widget.configure(wraplength=event.width)
-    for label in (title_label, value_label):
+    for label in (best_label, worst_label):
         label.bind('<Configure>', change_label)
-    metric_values[key] = value_label
 
-#минимальная и максимальная прибыль
-best_label = tkinter.ttk.Label(content, style='Detail.TLabel')
-best_label.pack(fill='x')
-worst_label = tkinter.ttk.Label(content, style='Detail.TLabel')
-worst_label.pack(fill='x', pady=(0, 14))
-def change_label(event):
-    event.widget.configure(wraplength=event.width)
-for label in (best_label, worst_label):
-    label.bind('<Configure>', change_label)
+    #вкладки
+    tabs = tkinter.ttk.Notebook(content)
+    tabs.pack(fill='both', expand=True)
+    table_area = tkinter.ttk.Frame(tabs)
+    #окошко для графика
+    chart_area = tkinter.ttk.Frame(tabs, style='Card.TFrame', padding=12)
+    tabs.add(table_area, text='Показатели по товарам')
+    tabs.add(chart_area, text='График прибыли')
+    #окошко для периодов
+    period_area = tkinter.ttk.Frame(tabs, style='Card.TFrame', padding=12)
+    tabs.add(period_area, text='Прибыль по периодам')
+    tkinter.ttk.Button(period_area, text='Очистить историю', command=clear_periods).pack(side='bottom')
+    tkinter.ttk.Label(period_area, style='Note.TLabel', text='Один CSV — один период. Открывайте файлы по порядку. Демоданные не учитываются.').pack()
+    #место для графика периодов
+    period_chart = tkinter.ttk.Frame(period_area, style='Card.TFrame')
+    period_chart.pack(fill='both', expand=True)
+    show_periods()
 
-#вкладки
-tabs = tkinter.ttk.Notebook(content)
-tabs.pack(fill='both', expand=True)
-table_area = tkinter.ttk.Frame(tabs)
-#окошко для графика
-chart_area = tkinter.ttk.Frame(tabs, style='Card.TFrame', padding=12)
-tabs.add(table_area, text='Показатели по товарам')
-tabs.add(chart_area, text='График прибыли')
-#окошко для периодов
-period_area = tkinter.ttk.Frame(tabs, style='Card.TFrame', padding=12)
-tabs.add(period_area, text='Прибыль по периодам')
-tkinter.ttk.Button(period_area, text='Очистить историю', command=clear_periods).pack(side='bottom')
-tkinter.ttk.Label(period_area, style='Note.TLabel', text='Один CSV — один период. Открывайте файлы по порядку. Демоданные не учитываются.').pack()
-#место для графика периодов
-period_chart = tkinter.ttk.Frame(period_area, style='Card.TFrame')
-period_chart.pack(fill='both', expand=True)
-show_periods()
+    columns = ('Товар', 'Выручка', 'Себестоимость', 'Списанные возвраты', 'Прибыль до общих расходов', 'Маржинальность')
+    table = tkinter.ttk.Treeview(table_area, columns=columns, show='headings')
+    table.tag_configure('chet', background=WHITE, foreground=INK)
+    table.tag_configure('nech', background=BACKGROUND, foreground=INK)
+    column_widths = {}
+    for column in columns:
+        width = max(105, heading_font.measure(column) + 36)
+        column_widths[column] = width
+        if column == 'Товар':
+            alignment = 'w' #левый край
+        else:
+            alignment = 'e' #правый край
+        table.heading(column, text=column, anchor=alignment)
+        table.column(column, width=width, minwidth=width, anchor=alignment)
 
-columns = ('Товар', 'Выручка', 'Себестоимость', 'Списанные возвраты', 'Прибыль до общих расходов', 'Маржинальность')
-table = tkinter.ttk.Treeview(table_area, columns=columns, show='headings')
-table.tag_configure('chet', background=WHITE, foreground=INK)
-table.tag_configure('nech', background=BACKGROUND, foreground=INK)
-column_widths = {}
-for column in columns:
-    width = max(105, heading_font.measure(column) + 36)
-    column_widths[column] = width
-    if column == 'Товар':
-        alignment = 'w' #левый край
-    else:
-        alignment = 'e' #правый край
-    table.heading(column, text=column, anchor=alignment)
-    table.column(column, width=width, minwidth=width, anchor=alignment)
+    #прокрутка таблицы
+    vertical_scroll = tkinter.ttk.Scrollbar(table_area, orient='vertical', command=table.yview)
+    horizontal_scroll = tkinter.ttk.Scrollbar(table_area, orient='horizontal', command=table.xview)
+    #для определения ползунка
+    table.configure(yscrollcommand=vertical_scroll.set, xscrollcommand=horizontal_scroll.set)
+    #растяжение таблицы
+    table_area.columnconfigure(0, weight=1)
+    table_area.rowconfigure(0, weight=1)
+    table.grid(row=0, column=0, sticky='nsew')
+    #размещаем полосы прокрутки
+    vertical_scroll.grid(row=0, column=1, sticky='ns')
+    horizontal_scroll.grid(row=1, column=0, sticky='ew')
 
-#прокрутка таблицы
-vertical_scroll = tkinter.ttk.Scrollbar(table_area, orient='vertical', command=table.yview)
-horizontal_scroll = tkinter.ttk.Scrollbar(table_area, orient='horizontal', command=table.xview)
-#для определения ползунка
-table.configure(yscrollcommand=vertical_scroll.set, xscrollcommand=horizontal_scroll.set)
-#растяжение таблицы
-table_area.columnconfigure(0, weight=1)
-table_area.rowconfigure(0, weight=1)
-table.grid(row=0, column=0, sticky='nsew')
-#размещаем полосы прокрутки
-vertical_scroll.grid(row=0, column=1, sticky='ns')
-horizontal_scroll.grid(row=1, column=0, sticky='ew')
-
-open_demo()
-window.mainloop()
+    open_demo()
+    window.mainloop()

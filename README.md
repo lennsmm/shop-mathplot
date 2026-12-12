@@ -93,7 +93,8 @@ product_name,sold,returned,resellable,sale_price,purchase_price
 Автоматические тесты запускаются из папки проекта в активированном окружении:
 
 ```bash
-python -m unittest discover -s tests -v
+python -m tests.test_project
+python -m tests.test_boundaries
 ```
 
 ## Роли в команде
